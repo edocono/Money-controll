@@ -17,6 +17,13 @@
     (state.rec||[]).forEach(function(entry){var first=Math.max(monthIndex(entry.m),monthIndex(setup.dt)+1),last=Math.min(monthIndex(today),entry.t?monthIndex(entry.t):monthIndex(today));for(var index=first;index<=last;index++){var item=occurrence(entry,index);if(item)total+=(item.i?1:-1)*item.a}});
     return total;
   }
+  function movements(state,options){
+    var first=options.fromYear*12,last=options.toYear*12+11,results=[];
+    function add(row){var displayed=Math.round((row.amount+Number.EPSILON)*100)/100;if(options.month&&row.index%12+1!==options.month)return;if(options.category&&row.category!==options.category)return;if(options.type&&row.type!==options.type)return;if(options.min!==null&&displayed<options.min)return;if(options.max!==null&&displayed>options.max)return;if(options.query&&((row.note||"")+" "+row.category).toLocaleLowerCase("it-IT").indexOf(options.query.toLocaleLowerCase("it-IT"))<0)return;results.push(row)}
+    (state.exp||[]).forEach(function(entry){var duration=entry.k||1,start=options.basis==="competence"?monthIndex(entry.m||entry.d.slice(0,7)):monthIndex(entry.d),end=options.basis==="competence"?start+duration-1:start;for(var index=Math.max(first,start);index<=Math.min(last,end);index++)add({kind:"movement",id:entry.id,index:index,date:entry.d,amount:options.basis==="competence"?entry.a/duration:entry.a,category:entry.c,note:entry.n||"",type:entry.i?"income":"expense",months:duration})});
+    (state.rec||[]).forEach(function(entry){var start=Math.max(first,monthIndex(entry.m)),end=Math.min(last,entry.t?monthIndex(entry.t):last);for(var index=start;index<=end;index++){var item=occurrence(entry,index);if(item)add({kind:"recurring",id:entry.id,index:index,date:monthString(index),amount:item.a,category:item.c,note:item.n||"",type:item.i?"income":"expense",months:1})}});
+    return results.sort(function(left,right){return right.index-left.index||right.date.localeCompare(left.date)||right.id-left.id});
+  }
   function month(state,index,mode,today){
     var result={income:0,expense:0,saving:0,hasData:false,categories:Object.create(null),plannedIncome:0,plannedExpense:0};
     (state.exp||[]).forEach(function(entry){
@@ -54,5 +61,5 @@
     }
     return{count:count,currentSaving:currentSaving,previousSaving:previousSaving,currentExpense:currentExpense,previousExpense:previousExpense,currentCategories:currentCategories,previousCategories:previousCategories};
   }
-  root.SpeseStatistics={month:month,year:year,compare:compare,occurrence:occurrence,balance:balance};
+  root.SpeseStatistics={month:month,year:year,compare:compare,occurrence:occurrence,balance:balance,movements:movements};
 })(globalThis);

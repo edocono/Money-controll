@@ -69,3 +69,54 @@ test('il saldo applica le eccezioni delle ricorrenze dopo il mese iniziale', () 
   const account = {setup:{bal:1000,dt:'2026-01-31',baseline:[]},exp:[],rec:[{m:'2026-02',a:100,c:'Casa',exceptions:{'2026-02':{a:150},'2026-03':null}}]};
   assert.equal(SpeseStatistics.balance(account,today),850);
 });
+
+test('la ricerca usa le date di pagamento e non duplica le spese spalmate', () => {
+  const options = {fromYear:2026,toYear:2026,category:'',type:'',min:null,max:null,query:''};
+  const rows = SpeseStatistics.movements(state, options);
+  assert.equal(rows.filter(row => row.kind === 'movement' && row.category === 'Auto').length, 1);
+  assert.equal(rows.filter(row => row.kind === 'recurring').length, 2);
+  assert.equal(rows.filter(row => row.category === 'Auto')[0].amount, 300);
+  assert.equal(rows.some(row => row.date.startsWith('2025')), false);
+});
+
+test('la ricerca filtra anni, categorie, importi e testo sulle ricorrenze effettive', () => {
+  const account = {exp:[{id:1,d:'2025-01-02',a:20,c:'Casa',n:'Acqua'}],rec:[{id:2,m:'2025-01',t:'2026-03',a:100,c:'Casa',n:'Affitto',exceptions:{'2025-02':null,'2026-01':{a:150,c:'Auto',i:0,n:'Garage'}}}]};
+  const options = {fromYear:2025,toYear:2026,category:'Auto',type:'expense',min:120,max:160,query:'gara'};
+  const rows = SpeseStatistics.movements(account, options);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].date, '2026-01');
+  assert.equal(rows[0].amount, 150);
+  assert.equal(SpeseStatistics.movements(account,{...options,category:'',min:null,max:null,query:''}).some(row=>row.date==='2025-02'),false);
+});
+
+test('il filtro mese si applica a tutti gli anni selezionati', () => {
+  const options = {fromYear:2025,toYear:2026,month:1,category:'',type:'',min:null,max:null,query:''};
+  const rows = SpeseStatistics.movements(state, options);
+  assert.equal(rows.length, 4);
+  assert.ok(rows.every(row => row.date.slice(5, 7) === '01'));
+});
+
+test('il filtro importo e tipo usa il valore effettivo della singola spesa', () => {
+  const options = {fromYear:2026,toYear:2026,category:'Auto',type:'expense',min:250,max:350,query:''};
+  const rows = SpeseStatistics.movements(state, options);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].amount, 300);
+  assert.equal(rows[0].months, 3);
+});
+
+test('la ricerca per competenza trova le quote nei mesi successivi al pagamento', () => {
+  const options = {fromYear:2026,toYear:2026,month:2,basis:'competence',category:'Auto',type:'expense',min:null,max:null,query:''};
+  const rows = SpeseStatistics.movements(state, options);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].amount, 100);
+  assert.equal(rows[0].date, '2026-01-05');
+  assert.equal(rows[0].index, 2026 * 12 + 1);
+  assert.equal(SpeseStatistics.movements(state, {...options,basis:'payment'}).length, 0);
+});
+
+test('il filtro per importo considera i centesimi visualizzati delle quote', () => {
+  const account = {exp:[{id:1,d:'2026-01-01',m:'2026-01',k:3,a:10,c:'Casa'}],rec:[]};
+  const options = {fromYear:2026,toYear:2026,month:1,basis:'competence',category:'',type:'',min:3.33,max:3.33,query:''};
+  assert.equal(SpeseStatistics.movements(account, options).length, 1);
+  assert.equal(SpeseStatistics.movements(account, {...options,min:3.34,max:3.34}).length, 0);
+});

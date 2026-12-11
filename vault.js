@@ -14,5 +14,20 @@
     var plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:iv,additionalData:encoder.encode("spese-vault-v1")},context.key,ciphertext);
     return{value:JSON.parse(decoder.decode(plain)),context:context};
   }
-  root.SpeseVault={create:create,seal:seal,open:open};
+  async function recover(repo,token,password,validate){
+    var parts=typeof repo==="string"?repo.split("/"):[];
+    if(parts.length!==2||parts.some(function(part){return !/^[\w.-]+$/.test(part)||part==="."||part===".."})||!token||typeof validate!=="function")throw new Error("credenziali");
+    var headers={"Authorization":"Bearer "+token,"Accept":"application/vnd.github+json"},url="https://api.github.com/repos/"+repo;
+    var repository=await fetch(url,{method:"GET",cache:"no-store",headers:headers});
+    if(repository.status===401)throw new Error("token");if(!repository.ok)throw new Error("accesso");
+    if((await repository.json()).private!==true)throw new Error("pubblico");
+    var response=await fetch(url+"/contents/spese.cifrato.json",{method:"GET",cache:"no-store",headers:headers});
+    if(response.status===401)throw new Error("token");if(response.status===404)throw new Error("mancante");if(!response.ok)throw new Error("accesso");
+    var file=await response.json();if(typeof file.sha!=="string"||!file.sha||typeof file.content!=="string")throw new Error("formato");
+    var envelope;try{envelope=JSON.parse(atob(file.content.replace(/\s/g,"")))}catch(error){throw new Error("formato")}
+    var opened;try{opened=await open(envelope,password)}catch(error){throw new Error("password")}
+    if(!opened.value||!validate(opened.value.state))throw new Error("formato");
+    return{state:opened.value.state,sha:file.sha,context:opened.context};
+  }
+  root.SpeseVault={create:create,seal:seal,open:open,recover:recover};
 })(globalThis);

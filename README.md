@@ -23,9 +23,9 @@ L'app e una PWA: il codice puo essere pubblicato su GitHub Pages; l'archivio cif
 
 ## Recupero e sincronizzazione
 
-Su un nuovo dispositivo apri l'app, crea un archivio locale con la stessa password del file remoto e configura lo stesso repository e un token valido. Se viene segnalato un conflitto, scegli la copia online solo dopo aver verificato quale copia vuoi conservare. I backup cifrati richiedono la password con cui sono stati creati e non contengono il token.
+Su un nuovo dispositivo apri l'app, seleziona **Accedi a un archivio esistente** e inserisci repository, token valido e la stessa password del file remoto. L'app verifica il repository privato e decifra l'archivio prima di creare una copia locale cifrata. Se esistono vecchi dati locali chiede conferma e non elimina le vecchie copie. Se viene segnalato un conflitto, scegli la copia online solo dopo aver verificato quale copia vuoi conservare. I backup cifrati richiedono la password con cui sono stati creati e non contengono il token.
 
-L'app conserva modifiche locali cifrate quando non e disponibile la rete. Non sono protette dalla perdita del telefono finche non compare **Salvato su GitHub**. In caso di conflitto nessuna copia viene sostituita automaticamente: esporta un backup prima di scegliere. L'app si blocca quando passa in secondo piano e richiede nuovamente la password.
+L'app conserva modifiche locali cifrate quando non e disponibile la rete. Non sono protette dalla perdita del telefono finche non compare **Salvato su GitHub**. In caso di conflitto nessuna copia viene sostituita automaticamente: esporta un backup prima di scegliere. In secondo piano l'app nasconde i contenuti e richiede nuovamente la password dopo un minuto; il sistema puo chiuderla prima. Se il sistema sospende l'esecuzione, il blocco viene applicato al ritorno in primo piano e la chiave puo restare in memoria fino a quel momento.
 
 Prima di usare dati reali, verifica su iPhone l'accesso, il salvataggio online, il blocco, il backup su File, il ripristino e il funzionamento con rete assente. GitHub puo limitare le richieste o risultare temporaneamente non disponibile.
 
@@ -36,6 +36,8 @@ La configurazione guidata permette di recuperare un archivio oppure impostare re
 In Statistiche, la vista per competenza include le quote spalmate e le ricorrenze programmate, anche future nel mese corrente. La vista per cassa usa i movimenti con data fino a oggi ed esclude le ricorrenze, che non hanno una data di pagamento verificata. La media considera i mesi conclusi con dati; i confronti annuali usano solo mesi conclusi con dati in entrambi gli anni. La presenza di movimenti non garantisce che tutti i dati del mese siano stati registrati.
 
 ## Modifiche e saldo
+
+La sezione Movimenti comprende la vista mensile, il calendario annuale e la ricerca su uno o piu anni. La ricerca puo filtrare mese, tipo, categoria, importo e testo. Per pagamento mostra una sola volta l'importo intero; per competenza mostra le quote nei mesi interessati. Le ricorrenze sono indicate come programmate.
 
 Aprendo una ricorrenza si puo scegliere se modificare o saltare il mese selezionato oppure intervenire sull'intera serie. Un mese saltato resta visibile e puo essere riattivato salvandolo. Le eccezioni gia presenti restano valide quando si modifica la serie.
 
