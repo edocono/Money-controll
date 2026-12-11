@@ -120,3 +120,52 @@ test('il filtro per importo considera i centesimi visualizzati delle quote', () 
   assert.equal(SpeseStatistics.movements(account, options).length, 1);
   assert.equal(SpeseStatistics.movements(account, {...options,min:3.34,max:3.34}).length, 0);
 });
+
+test('un obiettivo mensile prevale sul valore standard solo per quel mese', () => {
+  const account = {target:500,planning:{rules:[{from:'0001-01',mode:'target',value:500}],overrides:{'2026-02':800}}};
+  assert.equal(SpeseStatistics.plan(account,2026*12).value,500);
+  assert.equal(SpeseStatistics.plan(account,2026*12+1).value,800);
+  assert.equal(SpeseStatistics.plan(account,2026*12+2).value,500);
+  assert.equal(SpeseStatistics.plannedBudget(account,2026*12+1,2000),1200);
+});
+
+test('un nuovo valore standard non cambia i mesi precedenti', () => {
+  const account = {planning:{rules:[{from:'0001-01',mode:'target',value:500},{from:'2026-03',mode:'target',value:700}],overrides:{}}};
+  assert.equal(SpeseStatistics.plan(account,2026*12+1).value,500);
+  assert.equal(SpeseStatistics.plan(account,2026*12+2).value,700);
+  assert.equal(SpeseStatistics.plan(account,2026*12+3).value,700);
+});
+
+test('i vecchi budget restano budget fino alla conversione esplicita', () => {
+  const account = {budget:1200,target:0,planning:{rules:[{from:'0001-01',mode:'budget',value:1200},{from:'2026-03',mode:'target',value:500}],overrides:{'2026-02':0}}};
+  assert.equal(SpeseStatistics.plannedBudget(account,2026*12,2000),1200);
+  assert.equal(SpeseStatistics.plannedBudget(account,2026*12+1,2000),2000);
+  assert.equal(SpeseStatistics.plannedBudget(account,2026*12+2,2000),1500);
+  assert.equal(SpeseStatistics.plan(account,2026*12+1).override,true);
+});
+
+test('cambiare lo standard conserva il budget precedente e le eccezioni', () => {
+  const account = {budget:1200,target:0};
+  SpeseStatistics.setMonthlyTarget(account,2026*12+1,800);
+  SpeseStatistics.setStandardTarget(account,2026*12+2,500);
+  assert.equal(SpeseStatistics.plan(account,2026*12).mode,'budget');
+  assert.equal(SpeseStatistics.plan(account,2026*12+1).value,800);
+  assert.equal(SpeseStatistics.plan(account,2026*12+2).value,500);
+  SpeseStatistics.setMonthlyTarget(account,2026*12+1,null);
+  assert.equal(SpeseStatistics.plan(account,2026*12+1).mode,'budget');
+});
+
+test('uno standard disattivato non cancella le eccezioni mensili', () => {
+  const account = {target:500};
+  SpeseStatistics.setMonthlyTarget(account,2026*12+2,0);
+  SpeseStatistics.setStandardTarget(account,2026*12+1,null);
+  assert.equal(SpeseStatistics.plan(account,2026*12).value,500);
+  assert.equal(SpeseStatistics.plan(account,2026*12+1).mode,'none');
+  assert.equal(SpeseStatistics.plan(account,2026*12+2).mode,'target');
+  assert.equal(SpeseStatistics.plan(account,2026*12+2).value,0);
+});
+
+test('una regola iniziale successiva non riattiva valori precedenti non storicizzati', () => {
+  const account = {target:500,planning:{rules:[{from:'2026-03',mode:'none',value:0}],overrides:{}}};
+  assert.equal(SpeseStatistics.plan(account,2026*12).mode,'none');
+});

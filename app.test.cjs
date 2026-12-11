@@ -194,6 +194,47 @@ test('i backup accettano eccezioni e annullamento validi ma rifiutano dati alter
   assert.equal(context.validBackup(state), false);
 });
 
+test('i backup validano obiettivi standard e mensili', () => {
+  const context = {};
+  vm.createContext(context);
+  vm.runInContext(source.slice(source.indexOf('function validBackup(o)'), source.indexOf('function storageFailure()')), context);
+  const account = {exp:[],planning:{rules:[{from:'0001-01',mode:'budget',value:1000},{from:'2026-03',mode:'target',value:500}],overrides:{'2026-04':800}}};
+  assert.equal(context.validBackup(account),true);
+  account.planning.overrides['2026-04']=-1;
+  assert.equal(context.validBackup(account),false);
+  account.planning.overrides['2026-04']=800;
+  account.planning.rules[1].mode='sconosciuto';
+  assert.equal(context.validBackup(account),false);
+});
+
+test('i comandi salvano obiettivo del mese e standard senza alterare lo storico', () => {
+  require('./statistics.js');
+  const elements = {goalSave:{},goalReset:{},tgtSave:{},goalMonthError:{},goalStandardError:{},bud:{value:'800'},tgt:{value:'600'}};
+  const account = {budget:1200,target:0};
+  const context = {S:account,NOW:2026*12+2,cur:2026*12+1,SpeseStatistics,$:id=>elements[id],wizardValue:id=>elements[id].value===''?null:Number(elements[id].value),save(){},render(){}};
+  vm.createContext(context);
+  vm.runInContext(source.slice(source.indexOf('$("goalSave").onclick='),source.indexOf('$("cadd").onclick=')),context);
+  elements.goalSave.onclick();
+  elements.tgtSave.onclick();
+  assert.equal(SpeseStatistics.plan(account,2026*12).mode,'budget');
+  assert.equal(SpeseStatistics.plan(account,2026*12+1).value,800);
+  assert.equal(SpeseStatistics.plan(account,2026*12+2).value,600);
+  elements.goalReset.onclick();
+  assert.equal(SpeseStatistics.plan(account,2026*12+1).mode,'budget');
+});
+
+test('il grafico disegna un indicatore per ogni obiettivo mensile', () => {
+  require('./statistics.js');
+  const account = {target:500,planning:{rules:[{from:'0001-01',mode:'target',value:500}],overrides:{'2026-02':800}}};
+  const context = {S:account,NOW:2026*12+2,statMode:'competenza',statSelectedMonth:2026*12+1,SpeseStatistics,today:()=> '2026-03-15',ml:index=>String(index),esc:value=>String(value)};
+  vm.createContext(context);
+  vm.runInContext(source.slice(source.indexOf('function statBar('),source.indexOf('function statDetail(')),context);
+  const html = context.statPlot({months:[{index:2026*12,hasData:true,saving:300},{index:2026*12+1,hasData:true,saving:400}]},'saving','',false,true);
+  const markers = [...html.matchAll(/class="plotTarget" style="bottom:([^\"]+)/g)].map(match=>match[1]);
+  assert.equal(markers.length,2);
+  assert.notEqual(markers[0],markers[1]);
+});
+
 function visibilityContext(queue = Promise.resolve()) {
   let now = 100000;
   const callbacks = new Map();
@@ -427,4 +468,15 @@ test('la creazione di un nuovo archivio mantiene i dati locali precedenti', asyn
   const saved = await SpeseVault.open(context.writes[0].value, password);
   assert.equal(saved.value.state.budget, 75);
   assert.equal(saved.value.config.rev, 1);
+});
+
+test('il riporto usa l’obiettivo effettivo di ciascun mese', () => {
+  require('./statistics.js');
+  const account = {setup:{dt:'2026-01-01'},planning:{rules:[{from:'0001-01',mode:'target',value:500}],overrides:{'2026-02':800}},exp:[],rec:[]};
+  const context = {S:account,NOW:2026*12,SpeseStatistics,mi:value=>Number(value.slice(0,4))*12+Number(value.slice(5,7))-1,inc:()=>2000,md:()=>({tot:1000})};
+  vm.createContext(context);
+  vm.runInContext(source.slice(source.indexOf('function hasB('), source.indexOf('function inc(')),context);
+  assert.equal(context.bud(2026*12+1).c,500);
+  assert.equal(context.bud(2026*12+2).c,700);
+  assert.equal(context.bs(2026*12+2),1500);
 });

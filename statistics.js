@@ -2,6 +2,20 @@
   "use strict";
   function monthIndex(value){return Number(value.slice(0,4))*12+Number(value.slice(5,7))-1}
   function monthString(index){return Math.floor(index/12)+"-"+String(index%12+1).padStart(2,"0")}
+  function plan(state,index,ignoreOverrides){
+    var config=state.planning,key=monthString(index),chosen=null;
+    if(!ignoreOverrides&&config&&config.overrides&&Object.prototype.hasOwnProperty.call(config.overrides,key))return{mode:"target",value:config.overrides[key],override:true};
+    if(config&&Array.isArray(config.rules))config.rules.forEach(function(rule){if(monthIndex(rule.from)<=index&&(!chosen||rule.from>chosen.from))chosen=rule});
+    if(chosen)return{mode:chosen.mode,value:chosen.value,override:false};
+    if(config)return{mode:"none",value:0,override:false};
+    if(state.target>0)return{mode:"target",value:state.target,override:false};
+    if(state.budget>0)return{mode:"budget",value:state.budget,override:false};
+    return{mode:"none",value:0,override:false};
+  }
+  function plannedBudget(state,index,income){var selected=plan(state,index);return selected.mode==="target"?income-selected.value:selected.mode==="budget"?selected.value:0}
+  function ensurePlanning(state){if(!state.planning){var initial=plan(state,0);state.planning={rules:[{from:"0001-01",mode:initial.mode,value:initial.value}],overrides:{}}}return state.planning}
+  function setStandardTarget(state,index,value){var config=ensurePlanning(state),key=monthString(index);config.rules=config.rules.filter(function(rule){return rule.from!==key});config.rules.push({from:key,mode:value===null?"none":"target",value:value===null?0:value})}
+  function setMonthlyTarget(state,index,value){if(value===null&&!state.planning)return;var config=ensurePlanning(state),key=monthString(index);if(value===null)delete config.overrides[key];else config.overrides[key]=value}
   function occurrence(entry,index){
     if(index<monthIndex(entry.m)||(entry.t&&index>monthIndex(entry.t)))return null;
     var key=monthString(index),exceptions=entry.exceptions;
@@ -61,5 +75,5 @@
     }
     return{count:count,currentSaving:currentSaving,previousSaving:previousSaving,currentExpense:currentExpense,previousExpense:previousExpense,currentCategories:currentCategories,previousCategories:previousCategories};
   }
-  root.SpeseStatistics={month:month,year:year,compare:compare,occurrence:occurrence,balance:balance,movements:movements};
+  root.SpeseStatistics={month:month,year:year,compare:compare,occurrence:occurrence,balance:balance,movements:movements,plan:plan,plannedBudget:plannedBudget,setStandardTarget:setStandardTarget,setMonthlyTarget:setMonthlyTarget};
 })(globalThis);

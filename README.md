@@ -31,7 +31,11 @@ Prima di usare dati reali, verifica su iPhone l'accesso, il salvataggio online, 
 
 ## Configurazione e statistiche
 
-La configurazione guidata permette di recuperare un archivio oppure impostare repository, saldo iniziale, budget o target, entrate ricorrenti e categorie. Le modifiche al profilo vengono applicate alla conferma; il recupero da GitHub richiede una conferma separata.
+La configurazione guidata permette di recuperare un archivio oppure impostare repository, saldo iniziale, obiettivo standard di risparmio, entrate ricorrenti e categorie. Le modifiche al profilo vengono applicate alla conferma; il recupero da GitHub richiede una conferma separata.
+
+L'obiettivo standard si imposta nelle Impostazioni e, quando viene modificato, vale dal mese corrente in avanti senza cambiare i valori precedenti. In Movimenti si puo salvare un obiettivo diverso per il mese visualizzato o ripristinare lo standard. L'importo disponibile e calcolato come entrate meno obiettivo, tenendo conto del riporto. Un vecchio budget resta attivo finche non viene sostituito esplicitamente con un obiettivo; la sua storia viene conservata. Le eccezioni mensili hanno priorita sul valore standard e rimangono valide quando questo cambia.
+
+Gli obiettivi e le eccezioni sono inclusi nell'archivio cifrato e nei backup. Aggiorna tutte le installazioni dell'app prima di modificarli: le versioni precedenti non conoscono il nuovo formato e potrebbero ignorarlo o sovrascriverlo.
 
 In Statistiche, la vista per competenza include le quote spalmate e le ricorrenze programmate, anche future nel mese corrente. La vista per cassa usa i movimenti con data fino a oggi ed esclude le ricorrenze, che non hanno una data di pagamento verificata. La media considera i mesi conclusi con dati; i confronti annuali usano solo mesi conclusi con dati in entrambi gli anni. La presenza di movimenti non garantisce che tutti i dati del mese siano stati registrati.
 
