@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Spese</title>
+<meta name="claude:search" content="App per tracciare le spese personali in italiano: categorie personalizzabili, spese spalmabili su più mesi (assicurazione, abbonamenti annuali), spese assegnate a un mese futuro (voli), grafici degli ultimi 12 mesi e previsioni a 6 mesi. I dati restano nel browser. Simile a Spendee o Money Manager.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Spese">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#0f6b5b">
+<style>
+:root{--bg:#f1f4f2;--card:#fff;--ink:#14201c;--mute:#66756f;--line:#dfe6e2;--acc:#0f6b5b;--ai:#fff;--bad:#c2412d;--spec:#e0a030;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101614;--card:#18211e;--ink:#e8efec;--mute:#8fa19a;--line:#26332e;--acc:#4cc3a8;--ai:#06201a;--bad:#ef7b67;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101614;--card:#18211e;--ink:#e8efec;--mute:#8fa19a;--line:#26332e;--acc:#4cc3a8;--ai:#06201a;--bad:#ef7b67;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Bricolage Grotesque",system-ui,-apple-system,sans-serif}
+main{max-width:520px;margin:0 auto;padding:16px 16px 140px}
+button,input,select,textarea{font:inherit;color:inherit}
+.nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.nav h1{font-size:18px;font-weight:600;margin:0;text-transform:capitalize}
+.ib{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:20px;cursor:pointer}
+.hero{background:var(--acc);color:var(--ai);border-radius:22px;padding:20px}
+.hero small{opacity:.8;font-size:14px}
+.big{font-size:46px;font-weight:800;letter-spacing:-1.5px;line-height:1.05;margin:2px 0 14px}
+.seg{display:flex;height:12px;border-radius:6px;overflow:hidden;background:rgba(128,128,128,.25)}
+.seg i{display:block;height:100%}
+.row2{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:14px;gap:8px}
+.bud{background:rgba(128,128,128,.25);border:0;border-radius:10px;padding:6px 10px;width:112px;text-align:right}
+h2{font-size:15px;font-weight:600;margin:24px 0 8px;color:var(--mute)}
+.cat{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:15px}
+.cat .t{flex:1;height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.cat .t b{display:block;height:100%;border-radius:4px}
+.cat .v{min-width:70px;text-align:right;font-variant-numeric:tabular-nums}
+.item{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;width:100%;text-align:left;cursor:pointer}
+.item .e{font-size:22px;width:34px;text-align:center}
+.item .m{flex:1;min-width:0}
+.item .m div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item small{color:var(--mute)}
+.item .a{font-weight:600;font-variant-numeric:tabular-nums}
+.empty{color:var(--mute);text-align:center;padding:24px 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.card svg{width:100%;height:auto;display:block}
+.k{display:flex;gap:10px;margin-bottom:12px}
+.k .card{flex:1;margin:0;padding:12px}
+.k b{display:block;font-size:20px;font-weight:800;letter-spacing:-.5px}
+.k small{color:var(--mute);font-size:13px}
+.lg{display:flex;gap:14px;font-size:13px;color:var(--mute);margin-top:6px}
+.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.fm{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.fm:last-child{border:0}
+.fab{position:fixed;right:20px;bottom:calc(76px + env(safe-area-inset-bottom,0px));height:54px;padding:0 22px;border-radius:27px;border:0;background:var(--acc);color:var(--ai);font-weight:600;font-size:17px;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer;z-index:2}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom,0px);z-index:3}
+.tabs button{flex:1;border:0;background:none;padding:10px 0 8px;font-size:12px;color:var(--mute);cursor:pointer}
+.tabs button span{display:block;font-size:20px}
+.tabs button.on{color:var(--acc);font-weight:600}
+.link{background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;margin-top:10px}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:5}
+.sheet.on{display:flex}
+.panel{background:var(--bg);width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));max-height:94%;overflow:auto}
+.amt{width:100%;font-size:40px;font-weight:800;border:0;background:none;outline:none;letter-spacing:-1px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:18px;padding:6px 10px;cursor:pointer;font-size:14px}
+.chip.on{background:var(--acc);color:var(--ai);border-color:var(--acc)}
+.f{width:100%;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:11px;margin-bottom:10px}
+.two{display:flex;gap:10px}.two>div{flex:1}
+label{font-size:13px;color:var(--mute);display:block;margin-bottom:4px}
+.hint{font-size:13px;color:var(--acc);margin:-2px 0 12px;min-height:18px}
+.save{width:100%;height:52px;border-radius:14px;border:0;background:var(--acc);color:var(--ai);font-weight:600;font-size:17px;cursor:pointer}
+.pill{display:inline-block;margin:0 8px 8px 0;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.sec{display:none}.sec.on{display:block}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+<div id="storageLoading" role="status" style="padding:20px">Apertura archivio in corso...</div>
+<div id="vaultScreen" style="display:none;max-width:520px;margin:0 auto;padding:24px 16px">
+  <h1 id="vaultTitle">Archivio cifrato</h1><p id="vaultDescription"></p>
+  <label for="vaultPassword">Password dell'archivio</label><input class="f" id="vaultPassword" type="password" autocomplete="current-password">
+  <div id="vaultConfirmWrap"><label for="vaultConfirm">Conferma password</label><input class="f" id="vaultConfirm" type="password" autocomplete="new-password"></div>
+  <button class="save" id="vaultOpen">Continua</button><p id="vaultMessage" role="alert" style="color:var(--bad)"></p>
+</div>
+<main>
+<div id="storageError" role="alert" style="display:none;color:var(--bad);padding:10px 0">Impossibile salvare su questo dispositivo. I dati potrebbero andare persi: esporta subito un backup e verifica lo spazio disponibile.</div>
+<div id="syncStatus" role="status" style="padding:8px 0;color:var(--mute);font-size:13px"></div>
+<div id="legacyWarning" role="alert" style="display:none;color:var(--bad);padding:10px 0">Sono presenti vecchie copie locali non cifrate. Prima di rimuoverle, conserva e verifica un backup cifrato. Eventuali vecchi token devono essere revocati su GitHub. <button class="pill" id="legacyCleanup">Rimuovi vecchie copie locali</button></div>
+<div class="sec on" id="t0">
+  <div class="card" id="balc" style="display:none"></div>
+  <div class="nav"><button class="ib" id="prev" aria-label="Mese precedente">‹</button><h1 id="mname"></h1><button class="ib" id="next" aria-label="Mese successivo">›</button></div>
+  <section class="hero"><small id="lbl"></small><div class="big" id="big"></div><div class="seg" id="seg"></div>
+  <div class="row2"><span id="sub"></span><input class="bud" id="bud" inputmode="decimal" placeholder="Budget €"></div></section>
+  <h2>Per categoria</h2><div id="cats"></div>
+  <h2>Movimenti</h2><div id="list"></div>
+</div>
+<div class="sec" id="t1"></div>
+<div class="sec" id="t2"></div>
+<div class="sec" id="t3">
+  <h2>Saldo</h2><div class="card"><div id="saldoinfo" style="margin-bottom:8px"></div><button class="pill" id="setupbtn">Imposta saldo iniziale</button></div><h2>Risparmio</h2><div class="card"><label for="tgt">Target di risparmio mensile (€)</label><input class="f" id="tgt" inputmode="decimal" placeholder="Es. 800"><div style="color:var(--mute);font-size:13px">Budget del mese = entrate del mese − target. Quello che avanza o manca passa al mese successivo, a partire dal mese del saldo iniziale. Se in un mese non registri entrate, quel mese resta senza entrate: il suo budget diventa negativo (meno il target) e il riporto ne tiene conto. Con il target attivo il budget fisso non viene usato.</div></div><h2>Categorie</h2><div class="card"><div class="chips" id="catlist"></div>
+  <div class="two"><div style="flex:0 0 64px"><input class="f" id="ce" placeholder="🙂" maxlength="2" style="text-align:center"></div><div><input class="f" id="cn" placeholder="Nuova categoria"></div></div>
+  <button class="pill" id="cadd">Aggiungi</button><div style="color:var(--mute);font-size:13px">Tocca una categoria senza spese per eliminarla.</div></div>
+  <h2>Sincronizzazione GitHub</h2><div class="card"><div id="syMsg" role="status" style="color:var(--mute);font-size:14px;margin-bottom:8px">Non attiva. I dati restano solo su questo telefono.</div>
+  <label for="syRepo">Repository dati (utente/nome)</label><input class="f" id="syRepo" placeholder="tuoutente/spese-dati" autocapitalize="off" autocorrect="off" spellcheck="false">
+  <label for="syTok">Token di accesso</label><input class="f" id="syTok" type="password" placeholder="github_pat_…" autocomplete="off">
+  <button class="pill" id="sySave">Salva e sincronizza</button><button class="pill" id="syNow">Sincronizza ora</button><button class="pill" id="syOff">Scollega</button>
+  <div id="syConf" style="display:none;margin-top:6px"><div style="color:var(--bad);font-size:14px;margin-bottom:6px">I dati sul telefono e quelli online sono diversi. Esporta un backup prima di scegliere.</div><button class="pill" id="syKeep">Tieni il telefono</button><button class="pill" id="syUse">Usa quelli online</button></div></div>
+<h2>Backup</h2><div class="card"><div id="bkinfo" style="margin-bottom:8px;color:var(--mute);font-size:14px"></div><button class="pill" id="bkdl">Scarica backup cifrato</button><button class="pill" id="bkcp">Copia backup cifrato</button><button class="pill" id="bkrs">Ripristina da file</button><button class="pill" id="bkrt">Ripristina da testo</button><input type="file" id="bkf" accept=".json,.txt,application/json" style="display:none"><div id="bkmsg" style="font-size:14px;margin-top:4px;color:var(--mute)">Il backup è cifrato con la password dell'archivio e non include il token. Il CSV invece non è cifrato.</div></div><h2>Dati</h2><div class="card"><button class="pill" id="copy">Copia CSV</button><button class="pill" id="imp">Importa CSV incollato</button>
+  <textarea class="f" id="csv" rows="7" placeholder="data;categoria;importo;nota;competenza;mesi"></textarea><div id="msg" style="color:var(--mute);font-size:14px"></div></div>
+</div>
+</main>
+<button class="fab" id="fab">+ Aggiungi</button>
+<nav class="tabs" id="tabs"><button class="on" data-t="0"><span>🏠</span>Mese</button><button data-t="1"><span>📊</span>Grafici</button><button data-t="2"><span>🔮</span>Previsioni</button><button data-t="3"><span>⚙️</span>Impostazioni</button></nav>
+
+<div class="sheet" id="sh3"><div class="panel"><h1 style="font-size:22px;margin:0 0 6px">Configurazione iniziale</h1><p style="color:var(--mute);margin:0 0 14px">Il saldo iniziale deve già comprendere tutti i movimenti della data indicata: vengono conteggiati solo quelli dei giorni successivi. Lo storico del tuo Excel lo importi dopo, da Impostazioni.</p><label for="sbal">Saldo attuale (€)</label><input class="f" id="sbal" inputmode="decimal" placeholder="0,00"><label for="sdt">Data del saldo</label><input class="f" id="sdt" type="date"><label for="sbud">Budget mensile (facoltativo)</label><input class="f" id="sbud" inputmode="decimal" placeholder="0,00"><label for="stgt">Target di risparmio mensile (facoltativo)</label><input class="f" id="stgt" inputmode="decimal" placeholder="0,00"><button class="save" id="sgo">Inizia</button><div style="text-align:center"><button class="link" id="sskip">Salta per ora</button></div></div></div>
+<div class="sheet" id="sh"><div class="panel">
+  <select class="f" id="typ"><option value="0">Spesa</option><option value="1">Entrata</option></select><input class="amt" id="amt" inputmode="decimal" placeholder="0,00 €" aria-label="Importo">
+  <div class="chips" id="chips"></div>
+  <div class="two"><div><label for="date">Data pagamento</label><input class="f" id="date" type="date"></div>
+  <div><label for="comp" id="compl">Mese di competenza</label><input class="f" id="comp" type="month"></div></div>
+  <label for="rep">Frequenza</label><select class="f" id="rep"><option value="0">Una volta</option><option value="1">Ogni mese (es. affitto)</option></select><div id="untilw" style="display:none"><label for="until">Fino al mese (facoltativo)</label><input class="f" id="until" type="month"></div><label for="spr" id="sprl">Spalma su</label>
+  <select class="f" id="spr"><option value="1">1 mese (nessuna)</option><option value="2">2 mesi</option><option value="3">3 mesi</option><option value="4">4 mesi</option><option value="6">6 mesi</option><option value="12">12 mesi (anno)</option><option value="24">24 mesi</option><option value="36">36 mesi</option></select>
+  <div class="hint" id="hint"></div>
+  <input class="f" id="note" placeholder="Nota (facoltativa)">
+  <button class="save" id="save">Salva</button>
+  <div style="text-align:center"><button class="link" id="del" style="display:none">Elimina spesa</button> <button class="link" data-close>Annulla</button></div>
+</div></div>
+
+<script src="vault.js"></script>
+<script>
+var PAL=["#2f9e7a","#5b7fd6","#e0a030","#d9644a","#9a6bd1","#3aa9c9","#8a9a94","#c9559b","#7aa23a","#d17a3a","#4e5fb0","#b8a12a","#2a8f9e","#a0524a","#6c8f5c","#b06ad0","#667"];
+var DEF=[["Spesa","🛒"],["Casa","🏠"],["Bollette","💡"],["Affitto/Mutuo","🔑"],["Trasporti","🚌"],["Auto","🚗"],["Assicurazioni","🛡️"],["Ristoranti","🍽️"],["Svago","🎬"],["Viaggi","✈️"],["Salute","💊"],["Abbigliamento","👕"],["Abbonamenti","📱"],["Istruzione","📚"],["Regali","🎁"],["Tasse","🏛️"],["Altro","✨"]];
+var KEY="spese-v1",VAULT_KEY="spese-vault-v1",S={exp:[],rec:[],budget:0,cats:null},DB=null,VAULT_CONTEXT=null,VAULT_PASSWORD="",VAULT_CONFIG={},LEGACY=false,tab=0,edit=null,compTouched=false,selCat="Spesa",delArm=false,delCat=null;
+document.querySelector("main").style.display="none";document.querySelector(".fab").style.display="none";document.querySelector(".tabs").style.display="none";
+function storageFailure(){document.getElementById("storageLoading").textContent="Impossibile aprire l'archivio. Riapri l'app e verifica lo spazio disponibile. Non cancellare i dati dell'app."}
+function dbPut(key,value){return new Promise(function(resolve,reject){try{var tx=DB.transaction("state","readwrite");tx.objectStore("state").put(value,key);tx.oncomplete=resolve;tx.onerror=tx.onabort=function(){reject(tx.error||new Error("storage"))}}catch(e){reject(e)}})}
+function openStorage(){
+  if(!window.indexedDB||!window.crypto||!crypto.subtle||!window.SpeseVault){storageFailure();return}
+  var req=indexedDB.open("spese",1);
+  req.onupgradeneeded=function(){req.result.createObjectStore("state")};
+  req.onerror=storageFailure;req.onblocked=storageFailure;
+  req.onsuccess=function(){DB=req.result;DB.onversionchange=function(){DB.close()};var tx=DB.transaction("state","readonly"),store=tx.objectStore("state"),read=store.get(VAULT_KEY),old=store.get(KEY);
+    tx.oncomplete=function(){var envelope=read.result,legacy=old.result;
+      try{var local=localStorage.getItem(KEY),config=localStorage.getItem("spese-sync");if(legacy===undefined&&local!==null)legacy=JSON.parse(local);LEGACY=legacy!==undefined||local!==null||config!==null}catch(e){storageFailure();return}
+      if(!envelope&&legacy!==undefined&&(!legacy||!Array.isArray(legacy.exp))){storageFailure();return}
+      document.getElementById("storageLoading").style.display="none";document.getElementById("vaultScreen").style.display="";
+      document.getElementById("vaultTitle").textContent=envelope?"Sblocca archivio":"Crea archivio cifrato";
+      document.getElementById("vaultDescription").textContent=envelope?"Inserisci la password dell'archivio.":"Scegli una password di almeno 12 caratteri. Non potrà essere recuperata."+(LEGACY?" Le vecchie copie locali non cifrate saranno conservate.":"");
+      document.getElementById("vaultConfirmWrap").style.display=envelope?"none":"";
+      document.getElementById("vaultOpen").onclick=async function(){var password=document.getElementById("vaultPassword").value,message=document.getElementById("vaultMessage"),button=this;button.disabled=true;message.textContent="";
+        try{if(envelope){var opened=await SpeseVault.open(envelope,password);if(!opened.value||!opened.value.state||!Array.isArray(opened.value.state.exp))throw new Error("formato");S=opened.value.state;VAULT_CONFIG=opened.value.config||{};VAULT_CONTEXT=opened.context}
+          else{if(password.length<12||password!==document.getElementById("vaultConfirm").value){message.textContent="Usa almeno 12 caratteri e conferma la stessa password.";return}VAULT_CONTEXT=await SpeseVault.create(password);if(legacy!==undefined){S=legacy;VAULT_CONFIG.rev=1}await dbPut(VAULT_KEY,await SpeseVault.seal({state:S,config:VAULT_CONFIG},VAULT_CONTEXT))}
+          VAULT_PASSWORD=password;document.getElementById("vaultPassword").value="";document.getElementById("vaultConfirm").value="";document.getElementById("vaultScreen").style.display="none";startApp();
+        }catch(e){message.textContent=envelope?"Password errata o archivio danneggiato.":"Impossibile creare l'archivio cifrato. I dati precedenti non sono stati modificati."}finally{button.disabled=false}};
+    };tx.onerror=tx.onabort=storageFailure};
+}
+function startApp(){
+document.getElementById("storageLoading").style.display="none";document.querySelector("main").style.display="";document.querySelector(".tabs").style.display="";
+document.getElementById("legacyWarning").style.display=LEGACY?"":"none";
+if(!S.rec)S.rec=[];if(!S.cats)S.cats=DEF.map(function(c,i){return{n:c[0],e:c[1],c:PAL[i%PAL.length]}});
+function $(i){return document.getElementById(i)}
+var storageQueue=Promise.resolve();
+function storeState(){var snapshot=JSON.parse(JSON.stringify({state:S,config:CFG}));storageQueue=storageQueue.catch(function(){}).then(async function(){var sealed=await SpeseVault.seal(snapshot,VAULT_CONTEXT);await dbPut(VAULT_KEY,sealed);$("storageError").style.display="none"}).catch(function(e){$("storageError").style.display="";throw e});storageQueue.catch(function(){});return storageQueue}
+function save(){S.ts=Date.now();CFG.rev=(CFG.rev||0)+1;storeState();if(CFG&&CFG.repo){$("syMsg").textContent="Modifiche locali in attesa di sincronizzazione.";clearTimeout(syT);syT=setTimeout(function(){sync()},2500)}}
+function eur(n){return n.toLocaleString("it-IT",{style:"currency",currency:"EUR"})}
+function kf(n){return n>=1000?(n/1000).toFixed(1).replace(".",",")+"k":Math.round(n)+""}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function safeColor(c){return /^#(?:[\da-f]{3}|[\da-f]{6})$/i.test(c)?c:"#667"}
+function num(s){var n=parseFloat(String(s).replace(/\s|€/g,"").replace(",","."));return isNaN(n)?0:n}
+function mi(s){return +s.slice(0,4)*12+ +s.slice(5,7)-1}
+function ms(i){return Math.floor(i/12)+"-"+String(i%12+1).padStart(2,"0")}
+function ml(i,l){return new Date(Math.floor(i/12),i%12,1).toLocaleDateString("it-IT",l?{month:"long",year:"numeric"}:{month:"short"})}
+function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+var NOW=mi(today()),cur=NOW;
+function cat(n){for(var i=0;i<S.cats.length;i++)if(S.cats[i].n===n)return S.cats[i];return S.cats[S.cats.length-1]}
+function norm(e){if(!e.m)e.m=e.d.slice(0,7);if(!e.k)e.k=1;e.s=mi(e.m)}
+S.exp.forEach(norm);
+function al(e,i){return i>=e.s&&i<e.s+e.k?e.a/e.k:0}
+function md(i){var o={tot:0,ord:0,spec:0,by:{}};S.exp.forEach(function(e){if(e.i)return;var v=al(e,i);if(!v)return;o.tot+=v;o.by[e.c]=(o.by[e.c]||0)+v;if(e.k===1&&e.s===mi(e.d))o.ord+=v;else o.spec+=v});S.rec.forEach(function(r){if(r.i||!ra(r,i))return;o.tot+=r.a;o.by[r.c]=(o.by[r.c]||0)+r.a;o.spec+=r.a});return o}function ra(r,i){return i>=mi(r.m)&&(!r.t||i<=mi(r.t))}
+
+function bars(cols,line,showTot){var W=340,H=180,pt=16,pb=20,mx=Math.max(1,line||0),i,s="";
+  cols.forEach(function(c){c.t=c.segs.reduce(function(a,g){return a+g.v},0);mx=Math.max(mx,c.t)});mx*=1.08;
+  var bw=W/cols.length,ph=H-pt-pb;
+  cols.forEach(function(c,j){var y=H-pb,x=j*bw+bw*.15;c.segs.forEach(function(g){var h=g.v/mx*ph;if(h>0){y-=h;s+='<rect x="'+x+'" y="'+y+'" width="'+bw*.7+'" height="'+h+'" rx="2" fill="'+g.c+'"/>'}});
+    s+='<text x="'+(j*bw+bw/2)+'" y="'+(H-6)+'" text-anchor="middle" font-size="10" style="fill:var(--mute)">'+c.l+'</text>';
+    if(showTot&&c.t>0)s+='<text x="'+(j*bw+bw/2)+'" y="'+(y-3)+'" text-anchor="middle" font-size="10" style="fill:var(--ink)">'+kf(c.t)+'</text>'});
+  if(line){var ly=H-pb-line/mx*ph;s+='<line x1="0" x2="'+W+'" y1="'+ly+'" y2="'+ly+'" stroke="var(--bad)" stroke-dasharray="4 3"/>'}
+  return'<svg viewBox="0 0 '+W+' '+H+'">'+s+'</svg>'}
+
+function rHome(){var d=md(cur),items=S.exp.filter(function(e){return al(e,cur)>0}).sort(function(a,b){return a.d<b.d?1:-1}),bi=bud(cur),b=bi.on?bi.b+bi.c:0;
+  $("mname").textContent=ml(cur,1);var bl=bal(),ic=inc(cur),bc=$("balc");if(bl===null&&!ic)bc.style.display="none";else{bc.style.display="";bc.innerHTML=(bl!==null?'<small style="color:var(--mute)">Saldo attuale</small><div style="font-size:28px;font-weight:800;letter-spacing:-.5px">'+eur(bl)+'</div>':"")+'<div style="color:var(--mute);font-size:14px;margin-top:4px">Entrate '+eur(ic)+' · Bilancio del mese '+(ic-d.tot>=0?"+":"")+eur(ic-d.tot)+(S.target>0?' · target '+eur(S.target):'')+'</div>'}var big=$("big");
+  if(bi.on){var l=bi.b+bi.c-d.tot;big.textContent=eur(l);$("lbl").textContent=l<0?"Sforato di":"Ancora disponibili";$("sub").textContent="Speso "+eur(d.tot)+(bi.c?" · riporto "+(bi.c>0?"+":"")+eur(bi.c):"");if(l<0)big.textContent=eur(-l)}
+  else{big.textContent=eur(d.tot);$("lbl").textContent=cur>NOW?"Previsto in questo mese":"Speso questo mese";$("sub").textContent="Imposta un budget"}
+  var base=Math.max(b,d.tot),sg="";S.cats.forEach(function(c){if(d.by[c.n]&&base>0)sg+='<i style="width:'+d.by[c.n]/base*100+'%;background:'+safeColor(c.c)+'"></i>'});$("seg").innerHTML=sg;
+  var h="";S.cats.slice().sort(function(a,b){return(d.by[b.n]||0)-(d.by[a.n]||0)}).forEach(function(c){var v=d.by[c.n];if(v)h+='<div class="cat"><span>'+esc(c.e)+'</span><div class="t"><b style="width:'+v/d.tot*100+'%;background:'+safeColor(c.c)+'"></b></div><span class="v">'+eur(v)+'</span></div>'});
+  $("cats").innerHTML=h||'<div class="empty">Nessuna spesa in questo mese.</div>';
+  h="";items.forEach(function(e){var c=e.i?{e:"💰"}:cat(e.c),sub=new Date(e.d+"T12:00:00").toLocaleDateString("it-IT",{day:"numeric",month:"short"})+" · "+e.c;
+    if(e.k>1)sub+=" · rata "+(cur-e.s+1)+"/"+e.k+" di "+eur(e.a);else if(e.s!==mi(e.d))sub+=" · pagata "+ml(mi(e.d))+" "+e.d.slice(0,4);
+    h+='<button class="item" data-id="'+esc(e.id)+'"><div class="e">'+esc(c.e)+'</div><div class="m"><div>'+esc(e.n||e.c)+'</div><small>'+esc(sub)+'</small></div><div class="a"'+(e.i?' style="color:var(--acc)"':"")+'>'+(e.i?"+":"")+eur(al(e,cur))+'</div></button>'});
+  var rh="";S.rec.forEach(function(r){if(!ra(r,cur))return;var c=r.i?{e:"💰"}:cat(r.c);rh+='<button class="item" data-rid="'+esc(r.id)+'"><div class="e">'+esc(c.e)+'</div><div class="m"><div>'+esc(r.n||r.c)+'</div><small>🔁 Ogni mese · '+esc(r.c)+(r.t?' · fino a '+ml(mi(r.t),1):'')+'</small></div><div class="a"'+(r.i?' style="color:var(--acc)"':"")+'>'+(r.i?"+":"")+eur(r.a)+'</div></button>'});h=rh+h;$("list").innerHTML=h||'<div class="empty">Tocca “+ Aggiungi” per aggiungere la prima.</div>'}
+
+function rCharts(){var cols=[],tot={},all=0,n=0,i;
+  for(i=NOW-11;i<=NOW;i++){var d=md(i);cols.push({l:ml(i).slice(0,3),segs:S.cats.map(function(c){return{v:d.by[c.n]||0,c:safeColor(c.c)}})});S.cats.forEach(function(c){tot[c.n]=(tot[c.n]||0)+(d.by[c.n]||0)});if(d.tot>0){all+=d.tot;n++}}
+  var avg=n?all/n:0,a=md(NOW).tot,p=md(NOW-1).tot,dl=p>0?Math.round((a-p)/p*100):null;
+  var h='<div class="k"><div class="card"><small>Media mensile</small><b>'+eur(avg)+'</b></div><div class="card"><small>Totale 12 mesi</small><b>'+eur(all)+'</b></div></div>';
+  if(dl!==null)h+='<div style="color:var(--mute);font-size:14px;margin:-4px 0 12px">Questo mese '+(dl>=0?"+":"")+dl+'% rispetto a '+ml(NOW-1,1)+'.</div>';
+  h+='<h2>Ultimi 12 mesi</h2><div class="card">'+bars(cols,avg,0)+'<div class="lg"><span><i style="background:var(--bad)"></i>media</span></div></div><h2>Dove vanno i soldi</h2><div class="card">';
+  S.cats.slice().sort(function(a,b){return(tot[b.n]||0)-(tot[a.n]||0)}).forEach(function(c){var v=tot[c.n]||0;if(v>0)h+='<div class="cat"><span>'+esc(c.e)+'</span><div class="t"><b style="width:'+v/all*100+'%;background:'+safeColor(c.c)+'"></b></div><span class="v">'+Math.round(v/all*100)+'%</span></div>'});
+  $("t1").innerHTML=h+(all?"":'<div class="empty">Aggiungi qualche spesa per vedere i grafici.</div>')+'</div>'}
+
+function rFc(){var sum=0,n=0,i,st=NOW,mn=1e9;S.exp.forEach(function(e){mn=Math.min(mn,e.s)});
+  for(i=Math.max(NOW-3,mn);i<NOW;i++){sum+=md(i).ord;n++}
+  var base=n?sum/n:0,dn=new Date(),dim=new Date(dn.getFullYear(),dn.getMonth()+1,0).getDate(),fr=dn.getDate()/dim,c=md(NOW);
+  if(!n)base=fr>0?c.ord/fr:0;
+  var po=c.ord+base*(1-fr),cols=[{l:ml(NOW).slice(0,3),b:po,s:c.spec}],rows=[{i:NOW,t:po+c.spec}],fut=0;
+  for(i=NOW+1;i<=NOW+6;i++){var s=md(i).tot;fut+=s;cols.push({l:ml(i).slice(0,3),b:base,s:s});rows.push({i:i,t:base+s})}
+  var end=po+c.spec,cr=bud(NOW),hb=cr.on,carry=cr.c,sb=bal();
+  rows.forEach(function(r,j){r.al=hb?bs(r.i)+carry:0;if(hb)carry=r.al-r.t;var f=cf(r.i);if(sb!==null){sb+=f.n-f.o-(j?base:base*(1-fr));r.sb=sb}});
+  var b=S.target>0?0:(S.budget||0);
+  var h='<div class="k"><div class="card"><small>Fine mese stimata</small><b>'+eur(end)+'</b></div><div class="card"><small>Spesa ordinaria media</small><b>'+eur(base)+'</b></div></div>';
+  h+='<div style="color:var(--mute);font-size:14px;margin:-4px 0 12px">'+(hb?(end>rows[0].al?"Stima sopra il budget (riporto incluso) di "+eur(end-rows[0].al)+".":"Stima sotto il budget (riporto incluso) di "+eur(rows[0].al-end)+"."):"Imposta un budget in “Mese” per confrontare le stime.")+'</div>';
+  h+='<h2>Prossimi 6 mesi</h2><div class="card">'+bars(cols.map(function(c){return{l:c.l,segs:[{v:c.b,c:"var(--acc)"},{v:c.s,c:"var(--spec)"}]}}),b,1)+
+  '<div class="lg"><span><i style="background:var(--acc)"></i>stima ordinaria</span><span><i style="background:var(--spec)"></i>già programmate</span></div></div>';
+  h+='<div class="card">'+rows.map(function(r){return'<div class="fm" style="display:block"><div style="display:flex;justify-content:space-between"><span style="text-transform:capitalize">'+ml(r.i,1)+'</span><b'+(hb&&r.t>r.al?' style="color:var(--bad)"':"")+'>'+eur(r.t)+'</b></div><small style="color:var(--mute)">'+(hb?'budget '+eur(r.al):'')+(hb&&r.sb!==undefined?' · ':'')+(r.sb!==undefined?'saldo a fine mese '+eur(r.sb):'')+'</small></div>'}).join("")+'</div>';
+  h+='<div style="color:var(--mute);font-size:13px">La stima ordinaria è la media degli ultimi mesi, escluse le spese spalmate o assegnate a un altro mese. Le “già programmate” sono le quote di quelle spese già registrate e le spese ricorrenti.'+' Le entrate future contano solo se le hai inserite (anche ricorrenti): un mese senza entrate resta senza entrate. Il saldo a fine mese parte dal saldo attuale e usa la spesa ordinaria media, le ricorrenti e i pagamenti con data futura.'+'</div>';
+  $("t2").innerHTML=h}
+
+function rSet(){bkI();syI();$("saldoinfo").textContent=S.setup?"Saldo iniziale "+eur(S.setup.bal)+" al "+S.setup.dt.split("-").reverse().join("/")+".":"Non ancora impostato.";$("catlist").innerHTML=S.cats.map(function(c){return'<button class="chip" data-dc="'+esc(c.n)+'" style="border-color:'+safeColor(c.c)+(delCat===c.n?";color:var(--bad)":"")+'">'+esc(c.e)+" "+esc(c.n)+(delCat===c.n?" ✕ elimina?":"")+"</button>"}).join("")}
+function render(){["t0","t1","t2","t3"].forEach(function(id,i){$(id).className="sec"+(i===tab?" on":"")});
+  document.querySelectorAll("#tabs button").forEach(function(b){b.className=+b.getAttribute("data-t")===tab?"on":""});
+  $("fab").style.display=tab===3?"none":"";
+  if(tab===0)rHome();else if(tab===1)rCharts();else if(tab===2)rFc();else rSet()}
+
+function chips(){$("chips").innerHTML=S.cats.map(function(c){return'<button class="chip'+(c.n===selCat?" on":"")+'" data-c="'+esc(c.n)+'">'+esc(c.e)+" "+esc(c.n)+"</button>"}).join("")}
+function hint(){var a=num($("amt").value);if($("typ").value==="1"&&$("rep").value!=="1"){$("hint").textContent="";return}if($("rep").value==="1"){var cm=$("comp").value||today().slice(0,7),u=$("until").value;$("hint").textContent=(a>0?eur(a)+" ogni mese, ":"")+"da "+ml(mi(cm),1)+(u?" a "+ml(mi(u),1):", senza scadenza");return}var k=+$("spr").value,d=$("date").value||today(),c=$("comp").value||d.slice(0,7),s=mi(c);
+  $("hint").textContent=(k>1||s!==mi(d))?((a>0&&k>1?eur(a/k)+" al mese, ":"")+"da "+ml(s,1)+(k>1?" a "+ml(s+k-1,1):"")):"Conta nel mese del pagamento."}
+function openForm(e){edit=e||null;editRec=false;$("typ").value=e&&e.i?"1":"0";$("rep").value="0";$("until").value="";delArm=false;$("del").style.display=e?"":"none";$("del").textContent="Elimina spesa";
+  $("amt").value=e?String(e.a).replace(".",","):"";$("note").value=e?e.n||"":"";$("date").value=e?e.d:today();
+  var ds=$("date").value.slice(0,7);$("comp").value=e?e.m:(cur!==NOW&&tab===0?ms(cur):ds);compTouched=!!e&&e.m!==e.d.slice(0,7)||(!e&&cur!==NOW&&tab===0);
+  $("spr").value=e?String(e.k):"1";if(!$("spr").value)$("spr").innerHTML+='<option value="'+e.k+'">'+e.k+' mesi</option>',$("spr").value=String(e.k);
+  selCat=e&&!e.i?e.c:selCat;chips();setRep();$("sh").classList.add("on");if(!e)setTimeout(function(){$("amt").focus()},50)}
+var editRec=false;function setRep(){var r=$("rep").value==="1",n=$("typ").value==="1";$("untilw").style.display=r?"":"none";$("sprl").style.display=$("spr").style.display=(r||n)?"none":"";$("chips").style.display=n?"none":"";$("date").parentNode.style.display=r?"none":"";$("comp").parentNode.style.display=(n&&!r)?"none":"";$("compl").textContent=r?"Dal mese":"Mese di competenza";hint()}
+function bal(){if(!S.setup)return null;var dt=S.setup.dt,t=today(),b=S.setup.bal;S.exp.forEach(function(e){if(e.d>dt&&e.d<=t)b+=e.i?e.a:-e.a});S.rec.forEach(function(r){var f=Math.max(mi(r.m),mi(dt)+1),to=Math.min(NOW,r.t?mi(r.t):NOW);if(to>=f)b+=(r.i?1:-1)*r.a*(to-f+1)});return b}
+function hasB(){return S.target>0||S.budget>0}function bs(j){return S.target>0?inc(j)-S.target:(S.budget||0)}function bud(i){var st=S.setup?mi(S.setup.dt):NOW,c=0;if(hasB())for(var j=st;j<i;j++)c+=bs(j)-md(j).tot;return{on:hasB(),b:bs(i),c:c}}function cf(i){var o=0,n=0,t=today();S.exp.forEach(function(e){if(mi(e.d)===i&&e.d>t){if(e.i)n+=e.a;else o+=e.a}});if(i>NOW)S.rec.forEach(function(r){if(ra(r,i)){if(r.i)n+=r.a;else o+=r.a}});return{o:o,n:n}}
+function inc(i){var s=0;S.exp.forEach(function(e){if(e.i&&e.s===i)s+=e.a});S.rec.forEach(function(r){if(r.i&&ra(r,i))s+=r.a});return s}
+function openSetup(){var s=S.setup||{};$("sbal").value=s.bal!=null?String(s.bal).replace(".",","):"";$("sdt").value=s.dt||today();$("sbud").value=S.budget?String(S.budget).replace(".",","):"";$("stgt").value=S.target?String(S.target).replace(".",","):"";$("sh3").classList.add("on")}
+$("sgo").onclick=function(){var raw=$("sbal").value.trim();if(raw===""){$("sbal").focus();return}S.setup={bal:num(raw),dt:$("sdt").value||today()};var b=num($("sbud").value);if(b>0){S.budget=b;$("bud").value=String(b).replace(".",",")}save();var tg=num($("stgt").value);if(tg>0){S.target=tg;$("tgt").value=String(tg).replace(".",",");save()}$("sh3").classList.remove("on");render()};
+$("sskip").onclick=function(){S.skip=1;save();$("sh3").classList.remove("on")};
+$("setupbtn").onclick=openSetup;
+function openRec(r){openForm();editRec=true;edit=r;$("typ").value=r.i?"1":"0";$("rep").value="1";$("amt").value=String(r.a).replace(".",",");$("note").value=r.n||"";$("comp").value=r.m;$("until").value=r.t||"";selCat=r.i?selCat:r.c;chips();setRep();$("del").style.display=""}
+function closeF(){$("sh").classList.remove("on")}
+$("fab").onclick=function(){openForm()};
+$("chips").onclick=function(e){var c=e.target.getAttribute("data-c");if(c){selCat=c;chips()}};
+$("amt").oninput=hint;$("typ").onchange=setRep;$("rep").onchange=setRep;$("until").onchange=hint;$("spr").onchange=hint;$("comp").onchange=function(){compTouched=true;hint()};
+$("date").onchange=function(){if(!compTouched&&this.value)$("comp").value=this.value.slice(0,7);hint()};
+$("save").onclick=function(){var a=num($("amt").value);if(a<=0){$("amt").focus();return}if($("rep").value==="1"){var ro={id:editRec&&edit?edit.id:Date.now(),a:a,c:$("typ").value==="1"?"Entrate":selCat,i:$("typ").value==="1"?1:0,n:$("note").value.trim(),m:$("comp").value||today().slice(0,7),t:$("until").value||""};if(ro.t&&mi(ro.t)<mi(ro.m))ro.t=ro.m;if(edit&&!editRec)S.exp.splice(S.exp.indexOf(edit),1);if(editRec&&edit)S.rec[S.rec.indexOf(edit)]=ro;else S.rec.push(ro);save();if(tab===0&&mi(ro.m)>cur)cur=mi(ro.m);closeF();render();return}
+  var o={id:edit?edit.id:Date.now(),a:a,c:selCat,d:$("date").value||today(),n:$("note").value.trim(),m:$("comp").value||($("date").value||today()).slice(0,7),k:+$("spr").value||1};if($("typ").value==="1"){o.c="Entrate";o.i=1;o.m=o.d.slice(0,7);o.k=1}norm(o);
+  if(edit&&editRec){S.rec.splice(S.rec.indexOf(edit),1);S.exp.push(o)}else if(edit)S.exp[S.exp.indexOf(edit)]=o;else S.exp.push(o);save();if(tab===0)cur=o.s;closeF();render()};
+$("del").onclick=function(){if(!delArm){delArm=true;this.textContent="Tocca ancora per eliminare";return}(editRec?S.rec:S.exp).splice((editRec?S.rec:S.exp).indexOf(edit),1);save();closeF();render()};
+document.querySelectorAll("[data-close]").forEach(function(b){b.onclick=closeF});
+$("sh").onclick=function(e){if(e.target===this)closeF()};
+$("list").onclick=function(e){var rb=e.target.closest("[data-rid]");if(rb){var rid=+rb.getAttribute("data-rid");openRec(S.rec.filter(function(x){return x.id===rid})[0]);return}var b=e.target.closest("[data-id]");if(!b)return;var id=+b.getAttribute("data-id");openForm(S.exp.filter(function(x){return x.id===id})[0])};
+$("tabs").onclick=function(e){var b=e.target.closest("button");if(!b)return;tab=+b.getAttribute("data-t");render();window.scrollTo(0,0)};
+$("prev").onclick=function(){cur--;render()};$("next").onclick=function(){cur++;render()};
+$("bud").value=S.budget?String(S.budget).replace(".",","):"";$("bud").onchange=function(){S.budget=num(this.value);save();render()};$("tgt").value=S.target?String(S.target).replace(".",","):"";$("tgt").onchange=function(){S.target=num(this.value);save();render()};
+$("cadd").onclick=function(){var n=$("cn").value.trim();if(!n||S.cats.some(function(c){return c.n===n}))return;S.cats.splice(S.cats.length-1,0,{n:n,e:$("ce").value.trim()||"🔹",c:PAL[S.cats.length%PAL.length]});$("cn").value="";$("ce").value="";save();rSet()};
+$("catlist").onclick=function(e){var b=e.target.closest("[data-dc]");if(!b)return;var n=b.getAttribute("data-dc");
+  if(S.exp.some(function(x){return x.c===n})||n==="Altro")return;if(delCat!==n){delCat=n;rSet();return}S.cats=S.cats.filter(function(c){return c.n!==n});delCat=null;save();rSet()};
+function toCSV(){return"data;categoria;importo;nota;competenza;mesi;tipo\n"+S.exp.slice().sort(function(a,b){return a.d<b.d?-1:1}).map(function(e){return[e.d,e.c,String(e.a).replace(".",","),(e.n||"").replace(/[;\n]/g," "),e.m,e.k,e.i?"E":""].join(";")}).join("\n")}
+$("copy").onclick=function(){var t=$("csv");t.value=toCSV();t.select();var ok=false;try{ok=document.execCommand("copy")}catch(e){}$("msg").textContent=ok?"Copiato.":"Seleziona il testo e copialo a mano."};
+$("imp").onclick=function(){var n=0;$("csv").value.split(/\r?\n/).forEach(function(l){var p=l.split(";");if(p.length<3||!/^\d{4}-\d{2}-\d{2}$/.test(p[0].trim()))return;var a=num(p[2]);if(a<=0)return;
+  var cn=p[1].trim()||"Altro";if(!S.cats.some(function(c){return c.n===cn})&&(p[6]||"").trim().toUpperCase()!=="E")S.cats.splice(S.cats.length-1,0,{n:cn,e:"🔹",c:PAL[S.cats.length%PAL.length]});
+  var o={id:Date.now()+n,a:a,c:cn,d:p[0].trim(),n:(p[3]||"").trim(),m:/^\d{4}-\d{2}$/.test((p[4]||"").trim())?p[4].trim():p[0].trim().slice(0,7),k:Math.max(1,parseInt(p[5])||1)};if((p[6]||"").trim().toUpperCase()==="E"){o.i=1;o.c="Entrate";o.k=1;o.m=o.d.slice(0,7)}norm(o);S.exp.push(o);n++});
+  save();$("msg").textContent=n?"Importate "+n+" spese.":"Nessuna riga valida. Formato: 2026-12-11;Auto;640,00;Assicurazione;2026-12;12";rSet()};async function snap(){S.bk=today();save();return JSON.stringify(await SpeseVault.seal({state:JSON.parse(JSON.stringify(S))},VAULT_CONTEXT))}
+function bkI(){$("bkinfo").textContent=S.bk?"Ultimo tentativo di backup: "+S.bk.split("-").reverse().join("/")+". Verifica che il file sia stato salvato.":"Nessun backup ancora. Fanne uno ogni tanto."}
+function validBackup(o){
+  function month(value){return typeof value==="string"&&/^\d{4}-(0[1-9]|1[0-2])$/.test(value)}
+  function date(value){if(typeof value!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;var parsed=new Date(value+"T00:00:00Z");return !isNaN(parsed)&&parsed.toISOString().slice(0,10)===value}
+  function movement(x){return x&&Number.isSafeInteger(x.id)&&Number.isFinite(x.a)&&x.a>0&&typeof x.c==="string"&&(!x.n||typeof x.n==="string")}
+  return o&&Array.isArray(o.exp)&&o.exp.every(function(e){return movement(e)&&date(e.d)&&(!e.m||month(e.m))&&(!e.k||Number.isSafeInteger(e.k)&&e.k>0&&e.k<=360)})&&
+    (o.rec===undefined||Array.isArray(o.rec)&&o.rec.every(function(r){return movement(r)&&month(r.m)&&(!r.t||month(r.t)&&r.t>=r.m)}))&&
+    (o.cats==null||Array.isArray(o.cats)&&o.cats.length>0&&o.cats.every(function(c){return c&&typeof c.n==="string"&&typeof c.e==="string"&&typeof c.c==="string"}))&&
+    (!o.setup||Number.isFinite(o.setup.bal)&&date(o.setup.dt))&&(!o.bk||date(o.bk))&&
+    (o.budget===undefined||Number.isFinite(o.budget))&&(o.target===undefined||Number.isFinite(o.target));
+}
+async function restore(t){var o;try{var envelope=JSON.parse(t);o=(await SpeseVault.open(envelope,VAULT_PASSWORD)).value.state}catch(e){}if(!validBackup(o)){$("bkmsg").textContent="Backup non valido o password diversa: i dati attuali non sono stati modificati.";return}if(!confirm("Il ripristino sostituisce tutti i dati presenti su questo dispositivo. Continuare?"))return;
+  S=o;if(!S.rec)S.rec=[];if(!S.cats)S.cats=DEF.map(function(c,i){return{n:c[0],e:c[1],c:PAL[i%PAL.length]}});S.exp.forEach(norm);save();
+  $("bud").value=S.budget?String(S.budget).replace(".",","):"";$("tgt").value=S.target?String(S.target).replace(".",","):"";cur=NOW;render();$("bkmsg").textContent="Ripristinati "+S.exp.length+" movimenti e "+S.rec.length+" ricorrenze."}
+function arm(id,label,go){var b=$(id),on=false;b.onclick=function(){if(!on){on=true;b.textContent="Tocca ancora: sostituisce i dati";setTimeout(function(){on=false;b.textContent=label},4000);return}on=false;b.textContent=label;go()}}
+arm("bkrt","Ripristina da testo",function(){restore($("csv").value)});
+$("bkrs").onclick=function(){$("bkf").click()};
+$("bkf").onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){restore(String(r.result))};r.readAsText(f);this.value=""};
+$("bkdl").onclick=async function(){try{var t=await snap(),name="spese-backup-"+today()+".json";
+  try{var f=new File([t],name,{type:"application/json"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});bkI();$("bkmsg").textContent="Condivisione avviata: verifica che il file sia stato salvato.";return}}catch(e){if(e.name==="AbortError"){$("bkmsg").textContent="Condivisione annullata.";return}}
+  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"application/json"}));a.download=name;document.body.appendChild(a);a.click();a.remove();bkI();$("bkmsg").textContent="Download avviato: verifica che il file sia stato salvato."}catch(e){$("bkmsg").textContent="Impossibile creare il backup cifrato."}};
+$("bkcp").onclick=async function(){try{var t=$("csv");t.value=await snap();t.select();var ok=false;try{ok=document.execCommand("copy")}catch(e){}$("bkmsg").textContent=ok?"Backup cifrato copiato.":"Seleziona il testo nella casella e copialo a mano.";bkI()}catch(e){$("bkmsg").textContent="Impossibile creare il backup cifrato."}};
+var CFG=VAULT_CONFIG,syT=null,syncing=false,syncAgain=false,CONF=null;
+var syncObserver=new MutationObserver(function(){$("syncStatus").textContent=$('syMsg').textContent});syncObserver.observe($("syMsg"),{childList:true,characterData:true,subtree:true});$("syncStatus").textContent=$("syMsg").textContent;
+$("legacyCleanup").onclick=async function(){if(!confirm("Hai creato e verificato un backup cifrato? Le vecchie copie locali non cifrate saranno rimosse; altre copie potrebbero rimanere altrove."))return;try{await storageQueue;var tx=DB.transaction("state","readonly"),read=tx.objectStore("state").get(VAULT_KEY);var envelope=await new Promise(function(resolve,reject){read.onsuccess=function(){resolve(read.result)};read.onerror=function(){reject(read.error)}});var opened=await SpeseVault.open(envelope,VAULT_PASSWORD);if(!opened.value||!validBackup(opened.value.state))throw new Error("formato");await new Promise(function(resolve,reject){var remove=DB.transaction("state","readwrite");remove.objectStore("state").delete(KEY);remove.oncomplete=resolve;remove.onerror=remove.onabort=function(){reject(remove.error)}});localStorage.removeItem(KEY);localStorage.removeItem("spese-sync");LEGACY=false;$("legacyWarning").style.display="none"}catch(e){alert("Impossibile verificare l'archivio cifrato o rimuovere tutte le vecchie copie locali.")}};
+function syI(){$("syRepo").value=CFG.repo||"";$("syTok").placeholder=CFG.token?"(token cifrato salvato)":"github_pat_…";if(!CFG.repo)$("syMsg").textContent="Non attiva. I dati restano cifrati su questo telefono."}
+function b64(t){return btoa(unescape(encodeURIComponent(t)))}
+function unb64(t){return decodeURIComponent(escape(atob(t.replace(/\s/g,""))))}
+function gh(path,method,body){return fetch("https://api.github.com/repos/"+CFG.repo+path,{method:method||"GET",cache:"no-store",headers:{"Authorization":"Bearer "+CFG.token,"Accept":"application/vnd.github+json","Content-Type":"application/json"},body:body?JSON.stringify(body):undefined})}
+async function privateRepo(){var r=await gh("");if(!r.ok)throw new Error("accesso");var repo=await r.json();if(repo.private!==true)throw new Error("pubblico")}
+async function remoteRead(){var r=await gh("/contents/spese.cifrato.json");if(r.status===404)return null;if(!r.ok)throw new Error("lettura");var j=await r.json();if(typeof j.sha!=="string"||typeof j.content!=="string")throw new Error("formato");var result=await SpeseVault.open(JSON.parse(unb64(j.content)),VAULT_PASSWORD);if(!result.value||!validBackup(result.value.state))throw new Error("formato");return{sha:j.sha,state:result.value.state}}
+function apply(o){S=o;if(!S.rec)S.rec=[];if(!S.cats)S.cats=DEF.map(function(c,i){return{n:c[0],e:c[1],c:PAL[i%PAL.length]}});S.exp.forEach(norm);$("bud").value=S.budget?String(S.budget).replace(".",","):"";$("tgt").value=S.target?String(S.target).replace(".",","):"";cur=NOW;render()}
+function syncError(e){var message=String(e&&e.message||e);$("syMsg").textContent=message==="pubblico"?"Il repository deve essere privato. Nessun dato è stato inviato.":message==="accesso"?"Repository non accessibile: verifica token e permessi.":message==="conflitto"?"Il file online è cambiato: sincronizza di nuovo.":"Sincronizzazione non riuscita. Controlla rete, token e password; i dati locali restano cifrati."}
+async function pushRemote(sha){var revision=CFG.rev||0,snapshot=JSON.parse(JSON.stringify(S)),envelope=await SpeseVault.seal({state:snapshot},VAULT_CONTEXT),body={message:"Aggiornamento archivio cifrato",content:b64(JSON.stringify(envelope))};if(sha)body.sha=sha;
+  var r=await gh("/contents/spese.cifrato.json","PUT",body);if(r.status===409||r.status===422)throw new Error("conflitto");if(!r.ok)throw new Error("scrittura");var j=await r.json();if(!j.content||typeof j.content.sha!=="string")throw new Error("risposta");CFG.sha=j.content.sha;CFG.syncedRev=revision;await storeState();return revision}
+async function acceptRemote(remote){apply(remote.state);CFG.sha=remote.sha;CFG.syncedRev=CFG.rev||0;await storeState()}
+async function sync(){if(!CFG.repo||!CFG.token)return;if(syncing){syncAgain=true;return}if(!navigator.onLine){$("syMsg").textContent="Offline: modifiche locali cifrate in attesa di sincronizzazione.";return}syncing=true;$("syMsg").textContent="Sincronizzazione in corso…";
+  try{await storageQueue;await privateRepo();var remote=await remoteRead(),localChanged=(CFG.rev||0)!==(CFG.syncedRev||0),remoteChanged=remote&&remote.sha!==CFG.sha;
+    if((!remote&&CFG.sha)||(remoteChanged&&localChanged)){CONF=remote||{sha:null,state:null};$("syConf").style.display="";$("syMsg").textContent="Conflitto: nessuna copia è stata sostituita.";return}
+    if(!remote){await pushRemote(null)}else if(remoteChanged){await acceptRemote(remote)}else if(localChanged){await pushRemote(remote.sha)}
+    CONF=null;$("syConf").style.display="none";$("syMsg").textContent=(CFG.rev||0)===(CFG.syncedRev||0)?"Salvato su GitHub.":"Modifiche locali in attesa di sincronizzazione.";if((CFG.rev||0)!==(CFG.syncedRev||0))syncAgain=true;
+  }catch(e){syncError(e)}finally{syncing=false;if(syncAgain){syncAgain=false;setTimeout(sync,0)}}}
+$("sySave").onclick=async function(){if(syncing){$("syMsg").textContent="Attendi la fine della sincronizzazione.";return}var repo=$("syRepo").value.trim().replace(/^https?:\/\/github\.com\//,"").replace(/\/$/,""),token=$("syTok").value.trim()||CFG.token;if(!/^[\w.-]+\/[\w.-]+$/.test(repo)||!token){$("syMsg").textContent="Inserisci repository e token.";return}
+  if(repo!==CFG.repo){CFG.sha=null;CFG.syncedRev=0;CFG.rev=(CFG.rev||0)+1}CFG.repo=repo;CFG.token=token;$("syTok").value="";CONF=null;$("syConf").style.display="none";try{await storeState();syI();sync()}catch(e){$("syMsg").textContent="Impossibile salvare il token cifrato su questo dispositivo."}};
+$("syNow").onclick=sync;
+$("syOff").onclick=async function(){if(syncing){$("syMsg").textContent="Attendi la fine della sincronizzazione.";return}if(!confirm("Scollegare il repository? I dati online non saranno eliminati."))return;CFG={rev:(CFG.rev||0)+1};CONF=null;$("syConf").style.display="none";try{await storeState();syI()}catch(e){$("syMsg").textContent="Impossibile salvare la modifica sul dispositivo."}};
+$("syKeep").onclick=async function(){if(!CONF||syncing||!confirm("Sostituire la copia online con quella del telefono?"))return;syncing=true;try{await storageQueue;await privateRepo();await pushRemote(CONF.sha);CONF=null;$("syConf").style.display="none";$("syMsg").textContent=(CFG.rev||0)===(CFG.syncedRev||0)?"Salvato su GitHub.":"Modifiche locali in attesa di sincronizzazione.";if((CFG.rev||0)!==(CFG.syncedRev||0))syncAgain=true}catch(e){syncError(e)}finally{syncing=false;if(syncAgain){syncAgain=false;setTimeout(sync,0)}}};
+$("syUse").onclick=async function(){if(!CONF||!CONF.state||syncing||!confirm("Sostituire i dati sul telefono con la copia online?"))return;var revision=CFG.rev||0;syncing=true;try{await storageQueue;await privateRepo();var latest=await remoteRead();if(!latest||latest.sha!==CONF.sha||(CFG.rev||0)!==revision)throw new Error("conflitto");await acceptRemote(latest);CONF=null;$("syConf").style.display="none";$("syMsg").textContent="Copia online caricata e salvata sul telefono."}catch(e){syncError(e)}finally{syncing=false;if(syncAgain){syncAgain=false;setTimeout(sync,0)}}};
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
+if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0)navigator.serviceWorker.register("sw.js").catch(function(){});
+if(!S.setup&&!S.skip)openSetup();
+render();
+sync();document.addEventListener("visibilitychange",function(){if(document.hidden){document.body.style.visibility="hidden";storageQueue.then(function(){VAULT_PASSWORD="";VAULT_CONTEXT=null;location.reload()}).catch(function(){document.body.style.visibility="";$("storageError").style.display=""})}else sync()});window.addEventListener("online",sync);
+}
+openStorage();
+</script>
+</body>
+</html>
