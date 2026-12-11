@@ -1,0 +1,58 @@
+(function(root){
+  "use strict";
+  function monthIndex(value){return Number(value.slice(0,4))*12+Number(value.slice(5,7))-1}
+  function monthString(index){return Math.floor(index/12)+"-"+String(index%12+1).padStart(2,"0")}
+  function occurrence(entry,index){
+    if(index<monthIndex(entry.m)||(entry.t&&index>monthIndex(entry.t)))return null;
+    var key=monthString(index),exceptions=entry.exceptions;
+    if(exceptions&&Object.prototype.hasOwnProperty.call(exceptions,key)){var change=exceptions[key];if(change===null)return null;var item=Object.assign({},entry);["a","c","i","n"].forEach(function(field){if(Object.prototype.hasOwnProperty.call(change,field))item[field]=change[field]});return item}
+    return entry;
+  }
+  function balance(state,today){
+    if(!state.setup)return null;
+    var setup=state.setup,total=setup.bal,modern=Array.isArray(setup.baseline);
+    if(today<setup.dt)return total;
+    if(modern)setup.baseline.forEach(function(entry){total-=entry.value});
+    (state.exp||[]).forEach(function(entry){if((modern?entry.d>=setup.dt:entry.d>setup.dt)&&entry.d<=today)total+=entry.i?entry.a:-entry.a});
+    (state.rec||[]).forEach(function(entry){var first=Math.max(monthIndex(entry.m),monthIndex(setup.dt)+1),last=Math.min(monthIndex(today),entry.t?monthIndex(entry.t):monthIndex(today));for(var index=first;index<=last;index++){var item=occurrence(entry,index);if(item)total+=(item.i?1:-1)*item.a}});
+    return total;
+  }
+  function month(state,index,mode,today){
+    var result={income:0,expense:0,saving:0,hasData:false,categories:Object.create(null),plannedIncome:0,plannedExpense:0};
+    (state.exp||[]).forEach(function(entry){
+      var start=monthIndex(entry.m||entry.d.slice(0,7)),duration=entry.k||1,value=0;
+      if(mode==="cassa"){if(monthIndex(entry.d)===index&&entry.d<=today)value=entry.a}
+      else if(index>=start&&index<start+duration)value=entry.a/duration;
+      if(!value)return;result.hasData=true;
+      if(entry.i)result.income+=value;else{result.expense+=value;result.categories[entry.c]=(result.categories[entry.c]||0)+value}
+    });
+    (state.rec||[]).forEach(function(entry){
+      var item=occurrence(entry,index);if(!item)return;
+      if(mode==="cassa"){if(item.i)result.plannedIncome+=item.a;else result.plannedExpense+=item.a;return}
+      result.hasData=true;if(item.i)result.income+=item.a;else{result.expense+=item.a;result.categories[item.c]=(result.categories[item.c]||0)+item.a}
+    });
+    result.saving=result.income-result.expense;return result;
+  }
+  function year(state,selectedYear,mode,today){
+    var now=monthIndex(today),first=selectedYear*12,last=Math.min(first+11,now),months=[],income=0,expense=0,saving=0,completedSaving=0,completedCount=0,categories=Object.create(null);
+    for(var index=first;index<=last;index++){
+      var item=month(state,index,mode,today);item.index=index;months.push(item);
+      if(!item.hasData)continue;income+=item.income;expense+=item.expense;saving+=item.saving;
+      if(index<now){completedSaving+=item.saving;completedCount++}
+      Object.keys(item.categories).forEach(function(category){categories[category]=(categories[category]||0)+item.categories[category]});
+    }
+    return{months:months,income:income,expense:expense,saving:saving,completedCount:completedCount,average:completedCount?completedSaving/completedCount:null,categories:categories};
+  }
+  function compare(state,selectedYear,mode,today){
+    var now=monthIndex(today),first=selectedYear*12,last=Math.min(first+11,now-1),currentSaving=0,previousSaving=0,currentExpense=0,previousExpense=0,count=0,currentCategories=Object.create(null),previousCategories=Object.create(null);
+    for(var index=first;index<=last;index++){
+      var current=month(state,index,mode,today),previous=month(state,index-12,mode,today);
+      if(!current.hasData||!previous.hasData)continue;
+      currentSaving+=current.saving;previousSaving+=previous.saving;currentExpense+=current.expense;previousExpense+=previous.expense;count++;
+      Object.keys(current.categories).forEach(function(category){currentCategories[category]=(currentCategories[category]||0)+current.categories[category]});
+      Object.keys(previous.categories).forEach(function(category){previousCategories[category]=(previousCategories[category]||0)+previous.categories[category]});
+    }
+    return{count:count,currentSaving:currentSaving,previousSaving:previousSaving,currentExpense:currentExpense,previousExpense:previousExpense,currentCategories:currentCategories,previousCategories:previousCategories};
+  }
+  root.SpeseStatistics={month:month,year:year,compare:compare,occurrence:occurrence,balance:balance};
+})(globalThis);

@@ -28,3 +28,21 @@ Su un nuovo dispositivo apri l'app, crea un archivio locale con la stessa passwo
 L'app conserva modifiche locali cifrate quando non e disponibile la rete. Non sono protette dalla perdita del telefono finche non compare **Salvato su GitHub**. In caso di conflitto nessuna copia viene sostituita automaticamente: esporta un backup prima di scegliere. L'app si blocca quando passa in secondo piano e richiede nuovamente la password.
 
 Prima di usare dati reali, verifica su iPhone l'accesso, il salvataggio online, il blocco, il backup su File, il ripristino e il funzionamento con rete assente. GitHub puo limitare le richieste o risultare temporaneamente non disponibile.
+
+## Configurazione e statistiche
+
+La configurazione guidata permette di recuperare un archivio oppure impostare repository, saldo iniziale, budget o target, entrate ricorrenti e categorie. Le modifiche al profilo vengono applicate alla conferma; il recupero da GitHub richiede una conferma separata.
+
+In Statistiche, la vista per competenza include le quote spalmate e le ricorrenze programmate, anche future nel mese corrente. La vista per cassa usa i movimenti con data fino a oggi ed esclude le ricorrenze, che non hanno una data di pagamento verificata. La media considera i mesi conclusi con dati; i confronti annuali usano solo mesi conclusi con dati in entrambi gli anni. La presenza di movimenti non garantisce che tutti i dati del mese siano stati registrati.
+
+## Modifiche e saldo
+
+Aprendo una ricorrenza si puo scegliere se modificare o saltare il mese selezionato oppure intervenire sull'intera serie. Un mese saltato resta visibile e puo essere riattivato salvandolo. Le eccezioni gia presenti restano valide quando si modifica la serie.
+
+L'app conserva una sola eliminazione annullabile, cifrata insieme ai dati e inclusa nel backup; una nuova eliminazione sostituisce la precedente. Creare un nuovo backup non elimina le copie esportate in precedenza, ne le vecchie versioni nella cronologia Git.
+
+I movimenti gia registrati nella data del saldo iniziale sono considerati inclusi nel saldo inserito. Aggiunte, modifiche o cancellazioni successive a quei movimenti aggiornano il saldo. I profili precedenti vengono migrati senza cambiare il valore iniziale. Le ricorrenze non hanno un giorno di pagamento: il mese del saldo iniziale resta escluso dal calcolo del saldo, come in precedenza.
+
+L'app avvisa quando GitHub rifiuta l'autenticazione, ma non conosce in anticipo la scadenza del token. Aggiorna tutte le installazioni dell'app prima di usare le eccezioni mensili, per evitare che vecchie versioni le ignorino o le sovrascrivano.
+
+Per eseguire i test locali: `node --test app.test.cjs statistics.test.cjs vault.test.cjs`.
