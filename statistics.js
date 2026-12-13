@@ -54,6 +54,12 @@
     });
     result.saving=result.income-result.expense;return result;
   }
+  function median(values){var sorted=values.slice().sort(function(a,b){return a-b}),middle=Math.floor(sorted.length/2);return sorted.length?(sorted.length%2?sorted[middle]:(sorted[middle-1]+sorted[middle])/2):0}
+  function estimateIncome(state,today,count,horizon){
+    var now=monthIndex(today),values=[];count=count||6;horizon=horizon||24;
+    for(var index=now-1;index>=now-horizon&&values.length<count;index--){var item=month(state,index,"competenza",today);if(item.income>0)values.push(item.income)}
+    return median(values);
+  }
   function year(state,selectedYear,mode,today){
     var now=monthIndex(today),first=selectedYear*12,last=Math.min(first+11,now),months=[],income=0,expense=0,saving=0,completedSaving=0,completedCount=0,categories=Object.create(null);
     for(var index=first;index<=last;index++){
@@ -75,5 +81,5 @@
     }
     return{count:count,currentSaving:currentSaving,previousSaving:previousSaving,currentExpense:currentExpense,previousExpense:previousExpense,currentCategories:currentCategories,previousCategories:previousCategories};
   }
-  root.SpeseStatistics={month:month,year:year,compare:compare,occurrence:occurrence,balance:balance,movements:movements,plan:plan,plannedBudget:plannedBudget,setStandardTarget:setStandardTarget,setMonthlyTarget:setMonthlyTarget};
+  root.SpeseStatistics={month:month,year:year,compare:compare,occurrence:occurrence,balance:balance,movements:movements,plan:plan,plannedBudget:plannedBudget,estimateIncome:estimateIncome,setStandardTarget:setStandardTarget,setMonthlyTarget:setMonthlyTarget};
 })(globalThis);
